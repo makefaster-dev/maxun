@@ -19,10 +19,9 @@ FROM node:22-alpine AS runner
 
 WORKDIR /app
 
-RUN npm install -g serve
-
 COPY --from=builder /app/build ./build
+COPY scripts/precompress.mjs scripts/frontend-server.mjs ./scripts/
 
 EXPOSE ${FRONTEND_PORT:-5173}
 
-CMD ["sh", "-c", "BACKEND=\"${VITE_BACKEND_URL:-${BACKEND_URL:-http://localhost:8080}}\"; grep -rl '__VITE_BACKEND_URL__' build 2>/dev/null | xargs -r sed -i \"s|__VITE_BACKEND_URL__|${BACKEND}|g\"; exec serve -s build -l ${FRONTEND_PORT:-5173}"]
+CMD ["sh", "-c", "BACKEND=\"${VITE_BACKEND_URL:-${BACKEND_URL:-http://localhost:8080}}\"; grep -rl '__VITE_BACKEND_URL__' build 2>/dev/null | xargs -r sed -i \"s|__VITE_BACKEND_URL__|${BACKEND}|g\"; node scripts/precompress.mjs build; exec node scripts/frontend-server.mjs build ${FRONTEND_PORT:-5173}"]
