@@ -107,6 +107,10 @@ const server = createServer(async (req, res) => {
     // within a minute.
     if (filePath.endsWith(".html")) {
       headers["Cache-Control"] = "public, max-age=60";
+    } else if (pathname.startsWith("/assets/")) {
+      // Vite content-hashes everything under assets/, so these files can be
+      // cached forever: a new build gets new URLs.
+      headers["Cache-Control"] = "public, max-age=31536000, immutable";
     }
 
     if (req.headers["if-none-match"] === etag) {
