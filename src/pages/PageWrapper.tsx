@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavBar } from "../components/dashboard/NavBar";
 import { SocketProvider } from "../context/socket";
+import { useThemeMode } from '../context/theme-provider';
+import MaxunLogo from "../assets/maxunlogo.png";
 import { BrowserDimensionsProvider } from "../context/browserDimensions";
 import { AuthProvider } from '../context/auth';
 import { useGlobalInfoStore } from "../context/globalInfo";
@@ -13,16 +14,34 @@ import { Box } from '@mui/material';
 
 // Route-level code splitting: only the login screen is needed by signed-out
 // visitors, so the heavy authenticated surfaces load on demand.
+const NavBar = lazy(() => import("../components/dashboard/NavBar").then((m) => ({ default: m.NavBar })));
 const RecordingPage = lazy(() => import("./RecordingPage").then((m) => ({ default: m.RecordingPage })));
 const MainPage = lazy(() => import("./MainPage").then((m) => ({ default: m.MainPage })));
 const Register = lazy(() => import('./Register'));
 const NotFoundPage = lazy(() => import('../components/dashboard/NotFound').then((m) => ({ default: m.NotFoundPage })));
 const RobotCreate = lazy(() => import('../components/robot/pages/RobotCreate'));
 
+// Lightweight stand-in for the navigation bar while its module loads, so the
+// header area keeps its size and the content below it does not shift.
+const NavBarFallback = ({ darkMode }: { darkMode: boolean }) => (
+  <div style={{
+    backgroundColor: darkMode ? '#000000' : '#ffffff',
+    padding: '5px',
+    display: 'flex',
+    borderBottom: `1px solid ${darkMode ? '#000000' : '#e0e0e0'}`,
+  }}>
+    <img src={MaxunLogo} width={46} height={39} style={{ borderRadius: '5px', margin: '5px 0px 5px 15px' }} alt="" />
+    <div style={{ padding: '11px' }}>
+      <b style={{ color: darkMode ? '#ffffff' : '#3f4853', fontSize: '1.2em' }}>Maxun</b>
+    </div>
+  </div>
+);
+
 export const PageWrapper = () => {
   const [open, setOpen] = useState(false);
   const [isRecordingMode, setIsRecordingMode] = useState(false);
   const { t } = useTranslation();
+  const { darkMode } = useThemeMode();
 
   const navigate = useNavigate();
 
@@ -122,7 +141,9 @@ export const PageWrapper = () => {
                 zIndex: 1100,
                 backgroundColor: 'background.paper'
               }}>
-                <NavBar recordingName={recordingName} isRecording={false} />
+                <Suspense fallback={<NavBarFallback darkMode={darkMode} />}>
+                  <NavBar recordingName={recordingName} isRecording={false} />
+                </Suspense>
               </Box>
             )}
             <Box sx={{
