@@ -102,6 +102,13 @@ const server = createServer(async (req, res) => {
       Vary: "Accept-Encoding",
     };
 
+    // Short freshness window for the HTML document: repeat visits within the
+    // window skip the revalidation round trip, while deploys still propagate
+    // within a minute.
+    if (filePath.endsWith(".html")) {
+      headers["Cache-Control"] = "public, max-age=60";
+    }
+
     if (req.headers["if-none-match"] === etag) {
       res.writeHead(304, headers);
       res.end();
