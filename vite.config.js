@@ -44,6 +44,9 @@ export default defineConfig(() => {
       port: parseInt(new URL(publicUrl).port),
     },
     build: {
+      // Every browser that runs this app understands es2022; emitting modern
+      // syntax skips transpilation helpers and downlevel class rewrites.
+      target: 'es2022',
       outDir: 'build',
       manifest: true,
       chunkSizeWarningLimit: 1024,
