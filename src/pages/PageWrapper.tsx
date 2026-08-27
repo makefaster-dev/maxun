@@ -1,20 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavBar } from "../components/dashboard/NavBar";
 import { SocketProvider } from "../context/socket";
 import { BrowserDimensionsProvider } from "../context/browserDimensions";
 import { AuthProvider } from '../context/auth';
-import { RecordingPage } from "./RecordingPage";
-import { MainPage } from "./MainPage";
 import { useGlobalInfoStore } from "../context/globalInfo";
 import { AlertSnackbar } from "../components/ui/AlertSnackbar";
 import Login from './Login';
-import Register from './Register';
 import UserRoute from '../routes/userRoute';
 import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
-import { NotFoundPage } from '../components/dashboard/NotFound';
-import RobotCreate from '../components/robot/pages/RobotCreate';
 import { Box } from '@mui/material';
+
+// Route-level code splitting: only the login screen is needed by signed-out
+// visitors, so the heavy authenticated surfaces load on demand.
+const RecordingPage = lazy(() => import("./RecordingPage").then((m) => ({ default: m.RecordingPage })));
+const MainPage = lazy(() => import("./MainPage").then((m) => ({ default: m.MainPage })));
+const Register = lazy(() => import('./Register'));
+const NotFoundPage = lazy(() => import('../components/dashboard/NotFound').then((m) => ({ default: m.NotFoundPage })));
+const RobotCreate = lazy(() => import('../components/robot/pages/RobotCreate'));
 
 export const PageWrapper = () => {
   const [open, setOpen] = useState(false);
@@ -126,6 +129,7 @@ export const PageWrapper = () => {
               display: 'block',
               minHeight: isAuthPage ? '100vh' : 'calc(100vh - 64px)'
             }}>
+              <Suspense fallback={null}>
               <Routes>
                 <Route element={<UserRoute />}>
                   <Route path="/" element={<Navigate to="/robots" replace />} />
@@ -156,6 +160,7 @@ export const PageWrapper = () => {
                 />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
+              </Suspense>
             </Box>
           </React.Fragment>
         </SocketProvider>
